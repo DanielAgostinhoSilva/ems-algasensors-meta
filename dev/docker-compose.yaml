@@ -1,0 +1,49 @@
+name: ems-algasensors
+services:
+  device-management:
+    build:
+      # Contexto de build é a raiz do repositório do microsserviço, para que o
+      # Dockerfile (em dev/) tenha acesso ao gradlew, src/, etc.
+      context: ../microservices/device-management
+      dockerfile: dev/Dockerfile
+    image: ems-algasensors-device-management:dev
+    env_file:
+      - ../microservices/device-management/dev/local.env
+    environment:
+      # application.yaml define server.address: localhost (bom para rodar fora
+      # do Docker). Dentro do container isso faz o Tomcat escutar só em
+      # 127.0.0.1, e o mapeamento de porta do Docker não alcança esse socket
+      # vindo de fora. Sobrescreve só aqui para o Tomcat aceitar conexões
+      # vindas da rede do container (0.0.0.0).
+      SERVER_ADDRESS: "0.0.0.0"
+    ports:
+      # Porta da aplicação (host:container).
+      - "8082:8082"
+      # Porta do debug remoto (JDWP), usada pelo IntelliJ para conectar o debugger.
+      - "5007:5007"
+
+  temperature-monitoring:
+    build:
+      context: ../microservices/temperature-monitoring
+      dockerfile: dev/Dockerfile
+    image: ems-algasensors-temperature-monitoring:dev
+    env_file:
+      - ../microservices/temperature-monitoring/dev/local.env
+    environment:
+      SERVER_ADDRESS: "0.0.0.0"
+    ports:
+      - "8081:8081"
+      - "5006:5006"
+
+  temperature-processing:
+    build:
+      context: ../microservices/temperature-processing
+      dockerfile: dev/Dockerfile
+    image: ems-algasensors-temperature-processing:dev
+    env_file:
+      - ../microservices/temperature-processing/dev/local.env
+    environment:
+      SERVER_ADDRESS: "0.0.0.0"
+    ports:
+      - "8080:8080"
+      - "5005:5005"

@@ -1,0 +1,8 @@
+### Actuator - device-management (health)
+GET {{device-management-base-path}}/actuator/health
+
+### Actuator - temperature-monitoring (health)
+GET {{temperature-monitoring-base-path}}/actuator/health
+
+### Actuator - temperature-processing (health)
+GET {{temperature-processing-base-path}}/actuator/health
